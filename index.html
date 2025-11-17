@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototipo Funcional - Analizador de CV v5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'blue-900': '#1e3a8a',
+                        'blue-800': '#1e40af',
+                        'orange-600': '#ea580c',
+                        'indigo-50': '#eef2ff',
+                        'blue-100': '#dbeafe',
+                        'red-600': '#dc2626',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Lora', 'serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Lora:wght@600;700&display=swap');
+        
+        body {
+            background-color: #f3f4f6;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Lora', serif;
+        }
+        
+        .screen { display: none; }
+        .dashboard-content { display: none; }
+        
+        .sidebar-link.active {
+            background-color: var(--tw-colors-indigo-50);
+            color: var(--tw-colors-blue-900);
+            font-weight: 600;
+        }
+        .sidebar-link.active svg {
+            color: var(--tw-colors-orange-600);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="landing-screen" class="screen">
+        <nav class="bg-white shadow-md p-4 flex justify-between items-center sticky top-0 z-10">
+            <h1 class="text-3xl font-bold text-blue-900">IA-Matcher</h1>
+            <div>
+                <a href="#" class="text-gray-700 font-medium hover:text-blue-900 mr-6">Sobre el Proyecto</a>
+                <button onclick="showScreen('role-selection-screen')" class="px-5 py-2 bg-blue-800 text-white font-semibold rounded-lg shadow-md hover:bg-blue-900 transition duration-300">
+                    Acceder / Probar
+                </button>
+            </div>
+        </nav>
+        
+        <main class="relative text-center py-40 px-6 h-[600px] flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wzNjU5NTh8MHwxfGFsbHx8fHx8fHx8fDE3MzEwMDM5MjV8&ixlib=rb-4.0.3&q=80&w=1080" alt="Equipo de trabajo" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-blue-900/80"></div>
+            </div>
+
+            <div class="relative z-10">
+                <h2 class="text-6xl font-bold text-white mb-4 leading-tight">
+                    El Sistema Inteligente de
+                    <br>Análisis y Emparejamiento
+                </h2>
+                <p class="text-xl text-blue-100 max-w-3xl mx-auto mb-10">
+                    Automatiza el análisis de CVs y su emparejamiento con ofertas laborales usando IA.
+                </p>
+                <button onclick="showScreen('role-selection-screen')" class="px-8 py-3 bg-white text-blue-900 text-lg font-bold rounded-lg shadow-lg hover:bg-gray-200 transition transform hover:scale-105">
+                    Comenzar Demostración
+                </button>
+            </div>
+        </main>
+        
+        <section class="py-20 bg-white">
+            <h3 class="text-4xl font-bold text-center text-blue-900 mb-12">¿Cómo Funciona?</h3>
+            <div class="flex flex-wrap justify-center gap-8 max-w-6xl mx-auto">
+                <div class="w-full md:w-1/4 p-6 text-center">
+                    <svg class="w-16 h-16 text-orange-600 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m.75 12 3 3m0 0 3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                    <h4 class="text-2xl font-bold my-2 text-blue-900">1. Sube tu CV</h4>
+                    <p class="text-gray-600">El candidato sube su CV en PDF o DOCX.</p>
+                </div>
+                <div class="w-full md:w-1/4 p-6 text-center">
+                    <svg class="w-16 h-16 text-orange-600 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z" /></svg>
+                    <h4 class="text-2xl font-bold my-2 text-blue-900">2. Análisis IA</h4>
+                    <p class="text-gray-600">El motor NLP extrae habilidades y experiencia.</p>
+                </div>
+                <div class="w-full md:w-1/4 p-6 text-center">
+                    <svg class="w-16 h-16 text-orange-600 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                    <h4 class="text-2xl font-bold my-2 text-blue-900">3. Recibe Matches</h4>
+                    <p class="text-gray-600">Recibe un ranking de ofertas 100% compatibles.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="role-selection-screen" class="screen flex items-center justify-center min-h-screen bg-gray-100">
+        <div class="w-full max-w-4xl p-10 text-center bg-white rounded-xl shadow-2xl">
+            <button onclick="showScreen('landing-screen')" class="text-sm text-gray-500 hover:text-blue-900 absolute top-6 left-6 flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                Volver al Inicio
+            </button>
+            <h2 class="text-4xl font-bold text-blue-900 mb-4">Simulación de Prototipo</h2>
+            <p class="text-gray-600 mb-8">Selecciona el rol que deseas simular.</p>
+            <div class="flex justify-center gap-8">
+                <button onclick="selectRole('candidato')" class="w-1/2 p-8 bg-white rounded-lg shadow-lg border-2 border-transparent hover:border-blue-800 hover:shadow-xl transition duration-300 transform hover:scale-105">
+                    <svg class="w-16 h-16 text-blue-800 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A1.875 1.875 0 0 1 18 22.5H6A1.875 1.875 0 0 1 4.501 20.118Z" /></svg>
+                    <h3 class="text-2xl font-bold text-blue-900 mt-4">Soy Candidato</h3>
+                    <p class="text-gray-600">Subir mi CV y ver ofertas compatibles.</p>
+                </button>
+                <button onclick="selectRole('reclutador')" class="w-1/2 p-8 bg-white rounded-lg shadow-lg border-2 border-transparent hover:border-blue-800 hover:shadow-xl transition duration-300 transform hover:scale-105">
+                    <svg class="w-16 h-16 text-gray-700 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h12A2.25 2.25 0 0 0 20.25 14.25V3m-16.5 0h16.5m-16.5 0H3.75m16.5 0h.008v.008h-.008V3Zm-16.5 0H3.75V3.008h.008V3Zm16.5 0h.008v.008h-.008V3Zm-16.5 0H3.75V3.008h.008V3Zm16.5 0h.008v.008h-.008V3Zm-16.5 0H3.75V3.008h.008V3Zm16.5 0h.008v.008h-.008V3Zm-16.5 0H3.75V3.008h.008V3Zm16.5 0h.008v.008h-.008V3Zm-16.5 0H3.75V3.008h.008V3Zm16.5 0h.008v.008h-.008V3Zm-16.5 0H3.75V3.008h.008V3Z" /></svg>
+                    <h3 class="text-2xl font-bold text-gray-800 mt-4">Soy Reclutador</h3>
+                    <p class="text-gray-600">Cargar ofertas y ver ranking de candidatos.</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="upload-screen" class="screen flex items-center justify-center min-h-screen bg-gray-100">
+        <div class="w-full max-w-2xl p-8 text-center bg-white rounded-xl shadow-2xl">
+            <h2 class="text-4xl font-bold text-blue-900 mb-2">Sube tu CV</h2>
+            <p class="text-gray-600 mb-6">El motor de IA analizará tu perfil para encontrar las mejores ofertas.</p>
+            <div class="border-4 border-dashed border-gray-200 rounded-lg p-12 flex flex-col items-center justify-center hover:border-blue-800 transition duration-300">
+                <svg class="w-16 h-16 text-gray-400 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" /></svg>
+                <p class="text-gray-500 mb-2">Arrastra y suelta tu CV aquí (PDF, DOCX)</p>
+                <button onclick="iniciarAnalisis()" class="mt-4 px-6 py-2 bg-blue-800 text-white font-semibold rounded-lg shadow-md hover:bg-blue-900 transition">
+                    Seleccionar Archivo
+                </button>
+            </div>
+            <button onclick="selectRole('inicio')" class="mt-6 text-sm text-gray-500 hover:text-blue-900">← Volver</button>
+        </div>
+    </div>
+
+    <div id="loading-screen" class="screen hidden flex items-center justify-center min-h-screen flex-col bg-white">
+        <div class="w-16 h-16 border-8 border-t-blue-800 border-gray-200 rounded-full animate-spin"></div>
+        <h2 class="text-3xl font-bold text-blue-900 mt-6">Analizando...</h2>
+        <p class="text-gray-500">Usando NLP para extraer habilidades (spaCy)...</p>
+    </div>
+
+    <div id="dashboard-candidato-screen" class="screen hidden">
+        <div class="flex min-h-screen">
+            <nav class="w-64 bg-white shadow-lg flex-shrink-0">
+                <div class="p-6">
+                    <h2 class="text-3xl font-bold text-blue-900">IA-Matcher</h2>
+                </div>
+                <ul class="space-y-2 p-4">
+                    <li><a href="#" onclick="showDashboardContent('candidato-dashboard', this)" class="sidebar-link active flex items-center p-3 rounded-lg">
+                        <svg class="w-5 h-5 mr-3 text-orange-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h12A2.25 2.25 0 0 1 20.25 6v12A2.25 2.25 0 0 1 18 20.25H6A2.25 2.25 0 0 1 3.75 18V6ZM3.75 12h16.5" /></svg>
+                        Dashboard</a></li>
+                    <li><a href="#" onclick="showDashboardContent('candidato-perfil', this)" class="sidebar-link flex items-center p-3 text-gray-600 hover:bg-gray-100 rounded-lg">
+                        <svg class="w-5 h-5 mr-3 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A1.875 1.875 0 0 1 18 22.5H6A1.875 1.875 0 0 1 4.501 20.118Z" /></svg>
+                        Mi Perfil</a></li>
+                </ul>
+                <div class="p-4 absolute bottom-0">
+                    <button onclick="selectRole('inicio')" class="text-sm text-gray-500 hover:text-blue-900 flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        Volver
+                    </button>
+                </div>
+            </nav>
+
+            <main class="flex-1 p-10 bg-gray-100">
+                
+                <div id="candidato-dashboard" class="dashboard-content">
+                    <h2 class="text-4xl font-bold text-blue-900 mb-8">Dashboard de Candidato</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                        <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold mb-4 text-blue-900">Habilidades Extraídas (spaCy)</h4>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full font-medium">Python</span>
+                                <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full font-medium">React</span>
+                                <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full font-medium">NLP</span>
+                                <span class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full font-medium">Machine Learning</span>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md flex flex-col items-center justify-center">
+                            <h4 class="text-xl font-bold mb-4 text-blue-900">Gráfico de Competencias</h4>
+                            <svg viewBox="0 0 100 100" class="w-40 h-40">
+                                <polygon points="50,10 90,35 75,80 25,80 10,35" fill="rgba(239, 246, 255, 0.5)" stroke="#dbeafe" stroke-width="1"/>
+                                <polygon points="50,20 80,40 70,70 30,70 20,40" fill="rgba(30, 58, 138, 0.3)" stroke="#1e3a8a" stroke-width="1"/>
+                                <text x="50" y="8" font-size="6" text-anchor="middle" font-family="Inter">Backend</text>
+                                <text x="95" y="35" font-size="6" text-anchor="middle" font-family="Inter">Frontend</text>
+                                <text x="80" y="85" font-size="6" text-anchor="middle" font-family="Inter">IA/ML</text>
+                                <text x="20" y="85" font-size="6" text-anchor="middle" font-family="Inter">Bases de Datos</text>
+                                <text x="5" y="35" font-size="6" text-anchor="middle" font-family="Inter">Soft Skills</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-3xl font-bold text-blue-900 mb-4">Ofertas Recomendadas (Ranking)</h3>
+                        <div class="space-y-4">
+                            <button onclick="mostrarDetalle(1)" class="w-full text-left bg-white p-6 rounded-lg shadow-md flex items-center justify-between hover:shadow-lg hover:ring-2 hover:ring-blue-800 transition transform hover:scale-[1.01]">
+                                <div>
+                                    <h4 class="text-xl font-bold text-blue-900">Desarrollador Python Backend (IA)</h4>
+                                    <p class="text-gray-600">Empresa Tech Solutions - Caracas</p>
+                                </div>
+                                <div class="text-center ml-4">
+                                    <div class="w-20 h-20 flex items-center justify-center bg-green-100 rounded-full border-4 border-green-500"><span class="text-2xl font-bold text-green-700">92%</span></div>
+                                    <span class="text-sm font-semibold text-green-600">Compatibilidad</span>
+                                </div>
+                            </button>
+                            <button onclick="mostrarDetalle(2)" class="w-full text-left bg-white p-6 rounded-lg shadow-md flex items-center justify-between hover:shadow-lg hover:ring-2 hover:ring-blue-800 transition transform hover:scale-[1.01]">
+                                <div>
+                                    <h4 class="text-xl font-bold text-gray-800">Frontend Developer</h4>
+                                    <p class="text-gray-600">Diseño Web Creativo - (Remoto)</p>
+                                </div>
+                                <div class="text-center ml-4">
+                                    <div class="w-20 h-20 flex items-center justify-center bg-yellow-100 rounded-full border-4 border-yellow-500"><span class="text-2xl font-bold text-yellow-700">78%</span></div>
+                                    <span class="text-sm font-semibold text-yellow-600">Compatibilidad</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="candidato-perfil" class="dashboard-content">
+                    <h2 class="text-4xl font-bold text-blue-900 mb-8">Mi Perfil Extraído (Simulado)</h2>
+                    <div class="bg-white p-8 rounded-lg shadow-md">
+                        <div class="border-b pb-6 mb-6">
+                            <h3 class="text-2xl font-bold text-blue-900 mb-4">Información Personal</h3>
+                            <p><strong>Nombre:</strong> Carlos Maurera</p>
+                            <p><strong>Email:</strong> carlos.m@email.com</p>
+                            <p><strong>Título Profesional:</strong> Ingeniero de Sistemas</p>
+                        </div>
+                        <div class="border-b pb-6 mb-6">
+                            <h3 class="text-2xl font-bold text-blue-900 mb-4">Experiencia Laboral (Extraída)</h3>
+                            <div class="space-y-4">
+                                <div class="p-4 border border-gray-200 rounded-md">
+                                    <h5 class="font-bold text-gray-800">Desarrollador Backend</h5>
+                                    <p class="text-sm text-gray-600">Tech Solutions | 2023 - Presente</p>
+                                </div>
+                                <div class="p-4 border border-gray-200 rounded-md">
+                                    <h5 class="font-bold text-gray-800">Pasantía en Desarrollo</h5>
+                                    <p class="text-sm text-gray-600">Empresa Local | 2022</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-blue-900 mb-4">Educación (Extraída)</h3>
+                            <p><strong>Universidad Nororiental Privada "Gran Mariscal de Ayacucho"</strong></p>
+                            <p class="text-sm text-gray-600">Ingeniería de Sistemas e Informática | 2018 - 2025</p>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <div id="dashboard-reclutador-screen" class="screen hidden">
+        <div class="flex min-h-screen">
+            <nav class="w-64 bg-white shadow-lg flex-shrink-0">
+                <div class="p-6">
+                    <h2 class="text-3xl font-bold text-blue-900">IA-Matcher <span class="text-sm text-orange-600 font-medium">Admin</span></h2>
+                </div>
+                <ul class="space-y-2 p-4">
+                    <li><a href="#" onclick="showDashboardContent('reclutador-dashboard', this)" class="sidebar-link active flex items-center p-3 rounded-lg">
+                        <svg class="w-5 h-5 mr-3 text-orange-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25A1.125 1.125 0 0 1 9.75 19.875V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" /></svg>
+                        Ranking Candidatos</a></li>
+                    <li><a href="#" onclick="showDashboardContent('reclutador-crear-oferta', this)" class="sidebar-link flex items-center p-3 text-gray-600 hover:bg-gray-100 rounded-lg">
+                        <svg class="w-5 h-5 mr-3 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                        Cargar Oferta</a></li>
+                </ul>
+                <div class="p-4 absolute bottom-0">
+                    <button onclick="selectRole('inicio')" class="text-sm text-gray-500 hover:text-blue-900 flex items-center">
+                           <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        Volver
+                    </button>
+                </div>
+            </nav>
+
+            <main class="flex-1 p-10 bg-gray-100">
+                
+                <div id="reclutador-dashboard" class="dashboard-content">
+                    <h2 class="text-4xl font-bold text-blue-900 mb-8">Dashboard de Reclutador</h2>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Oferta Activa: <span class="text-blue-800">Desarrollador Python Backend (IA)</span></h3>
+                    
+                    <div class="bg-white p-4 rounded-lg shadow-md mb-6 flex items-center gap-4">
+                        <span class="font-semibold text-gray-700">Filtros Avanzados:</span>
+                        <div class="relative">
+                            <input type="text" placeholder="Habilidad (ej: FastAPI)" class="p-2 pl-8 border rounded-md w-full">
+                            <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+                        </div>
+                        <button class="px-4 py-2 bg-blue-800 text-white rounded-md hover:bg-blue-900 flex items-center">
+                            <svg class="w-4 h-4 mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678q.26.045.502.112v4.4c0 .367-.196.713-.526.886-1.01.55-2.06.94-3.125 1.196v.134c0 .326-.03.65-.09.965a11.208 11.208 0 0 1-2.41 4.31c-.623.624-1.28 1.18-1.996 1.668a11.25 11.25 0 0 1-2.292 1.34c-.3.178-.62.33-.95.462v.333a.75.75 0 0 1-.75.75H8.25a.75.75 0 0 1-.75-.75v-.333c-.33-.132-.65-.284-.95-.462a11.25 11.25 0 0 1-2.292-1.34c-.716-.488-1.373-1.044-1.996-1.668a11.208 11.208 0 0 1-2.41-4.31c-.06-.315-.09-.639-.09-.965v-.134C2.506 10.02 1.456 9.62 1.446 9.614a.974.974 0 0 1-.526-.886V4.4c.246-.067.442-.108.502-.112A47.88 47.88 0 0 1 12 3Z" /></svg>
+                            Filtrar
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                        <table class="w-full table-auto">
+                            <thead class="bg-gray-50 border-b border-gray-200">
+                                <tr>
+                                    <th class="p-4 text-left text-sm font-semibold text-gray-600">Candidato</th>
+                                    <th class="p-4 text-left text-sm font-semibold text-gray-600">Habilidades Clave Detectadas</th>
+                                    <th class="p-4 text-center text-sm font-semibold text-gray-600">Score de Match</th>
+                                    <th class="p-4 text-center text-sm font-semibold text-gray-600">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="p-4 font-medium text-gray-800">Carlos Maurera</td>
+                                    <td class="p-4"><span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">Python</span> <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">FastAPI</span> <span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs rounded-full">NLP</span></td>
+                                    <td class="p-4 text-center"><span class="text-lg font-bold text-green-600">92%</span></td>
+                                    <td class="p-4 text-center"><button class="px-4 py-1 bg-blue-800 text-white text-sm rounded-md hover:bg-blue-900">Ver CV</button></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="p-4 font-medium text-gray-800">Alexander Oliveros</td>
+                                    <td class="p-4"><span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">Python</span> <span class="px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Django</span></td>
+                                    <td class="p-4 text-center"><span class="text-lg font-bold text-yellow-600">68%</span></td>
+                                    <td class="p-4 text-center"><button class="px-4 py-1 bg-blue-800 text-white text-sm rounded-md hover:bg-blue-900">Ver CV</button></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="p-4 font-medium text-gray-800">Roger Zacarias</td>
+                                    <td class="p-4"><span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">React</span> <span class="px-2 py-1 bg-sky-100 text-sky-800 text-xs rounded-full">Tailwind</span></td>
+                                    <td class="p-4 text-center"><span class="text-lg font-bold text-red-600">34%</span></td>
+                                    <td class="p-4 text-center"><button class="px-4 py-1 bg-blue-800 text-white text-sm rounded-md hover:bg-blue-900">Ver CV</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="reclutador-crear-oferta" class="dashboard-content">
+                    <h2 class="text-4xl font-bold text-blue-900 mb-8">Cargar Nueva Oferta Laboral</h2>
+                    <div class="bg-white p-8 rounded-lg shadow-md max-w-3xl">
+                        <form onsubmit="alert('Simulación: Oferta Creada'); return false;">
+                            <div class="mb-4">
+                                <label for="job-title" class="block text-sm font-bold text-gray-700 mb-1">Título del Puesto</label>
+                                <input type="text" id="job-title" class="w-full p-2 border rounded-md" value="Ingeniero de Software Sr.">
+                            </div>
+                            <div class="mb-4">
+                                <label for="job-desc" class="block text-sm font-bold text-gray-700 mb-1">Descripción Completa</label>
+                                <textarea id="job-desc" rows="6" class="w-full p-2 border rounded-md">Buscamos un ingeniero con experiencia en desarrollo backend...</textarea>
+                            </div>
+                            <div class="mb-4">
+                                <label for="job-reqs" class="block text-sm font-bold text-gray-700 mb-1">Requisitos / Habilidades Clave (separadas por coma)</label>
+                                <input type="text" id="job-reqs" class="w-full p-2 border rounded-md" value="Python, AWS, Docker, Kubernetes, SQL">
+                            </div>
+                            <button type="submit" class="px-6 py-2 bg-blue-800 text-white font-semibold rounded-lg shadow-md hover:bg-blue-900 transition flex items-center">
+                                <svg class="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                                Publicar Oferta
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+
+    <div id="modal-detalle-oferta" class="screen hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-2xl">
+            <div class="flex justify-between items-center p-5 border-b border-gray-200">
+                <h3 id="modal-title" class="text-3xl font-bold text-blue-900">Detalle de Compatibilidad</h3>
+                <button onclick="cerrarModal()" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="text-center mb-6">
+                    <div id="modal-gauge" class="w-24 h-24 flex items-center justify-center rounded-full mx-auto">
+                        <span id="modal-score" class="text-3xl font-bold"></span>
+                    </div>
+                    <span id="modal-score-text" class="text-lg font-semibold">Compatibilidad</span>
+                </div>
+                <div class="mb-6">
+                    <h5 class="text-xl font-bold text-gray-700 mb-3 flex items-center">
+                        <svg class="w-6 h-6 mr-2 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                        Fortalezas (Habilidades Coincidentes)
+                    </h5>
+                    <div id="modal-fortalezas" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div>
+                    <h5 class="text-xl font-bold text-gray-700 mb-3 flex items-center">
+                        <svg class="w-6 h-6 mr-2 text-orange-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" /></svg>
+                        Gaps de Habilidades (Áreas de Mejora)
+                    </h5>
+                    <div id="modal-gaps" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+            <div class="p-4 bg-gray-50 border-t border-gray-200 text-right">
+                <button onclick="cerrarModal()" class="px-5 py-2 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 transition">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('landing-screen').style.display = 'block';
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(el => { el.style.display = 'none'; });
+            const screen = document.getElementById(screenId);
+            if (screen) {
+                const displayType = (screenId.includes('dashboard') || screenId.includes('role-selection') || screenId.includes('upload')) ? 'flex' : 'block';
+                screen.style.display = displayType;
+            }
+            if (screenId === 'dashboard-candidato-screen') {
+                showDashboardContent('candidato-dashboard', document.querySelector('#dashboard-candidato-screen .sidebar-link'));
+            }
+            if (screenId === 'dashboard-reclutador-screen') {
+                showDashboardContent('reclutador-dashboard', document.querySelector('#dashboard-reclutador-screen .sidebar-link'));
+            }
+        }
+        function showDashboardContent(contentId, clickedLink) {
+            const mainContainer = clickedLink.closest('main') || document;
+            const navContainer = clickedLink.closest('nav') || document;
+
+            mainContainer.querySelectorAll('.dashboard-content').forEach(el => { el.style.display = 'none'; });
+            navContainer.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active', 'text-blue-900', 'font-semibold', 'hover:bg-indigo-50');
+                link.classList.add('text-gray-600', 'hover:bg-gray-100');
+                const svg = link.querySelector('svg');
+                if(svg) {
+                    svg.classList.remove('text-orange-600');
+                    svg.classList.add('text-gray-400');
+                }
+            });
+            document.getElementById(contentId).style.display = 'block';
+            clickedLink.classList.add('active', 'text-blue-900', 'font-semibold', 'hover:bg-indigo-50');
+            clickedLink.classList.remove('text-gray-600', 'hover:bg-gray-100');
+            const svgActive = clickedLink.querySelector('svg');
+            if(svgActive) {
+                svgActive.classList.add('text-orange-600');
+                svgActive.classList.remove('text-gray-400');
+            }
+        }
+        function selectRole(role) {
+            if (role === 'candidato') { showScreen('upload-screen'); }
+            else if (role === 'reclutador') { showScreen('dashboard-reclutador-screen'); }
+            else if (role === 'inicio') { showScreen('landing-screen'); }
+        }
+        function iniciarAnalisis() {
+            showScreen('loading-screen');
+            setTimeout(() => { showScreen('dashboard-candidato-screen'); }, 2500);
+        }
+        const modal = document.getElementById('modal-detalle-oferta');
+        const modalTitle = document.getElementById('modal-title');
+        const modalGauge = document.getElementById('modal-gauge');
+        const modalScore = document.getElementById('modal-score');
+        const modalScoreText = document.getElementById('modal-score-text');
+        const modalFortalezas = document.getElementById('modal-fortalezas');
+        const modalGaps = document.getElementById('modal-gaps');
+        const ofertas = {
+            1: {
+                titulo: "Des. Python Backend (IA)", score: "92%", color: "green",
+                fortalezas: ["Python", "FastAPI", "PostgreSQL", "NLP"],
+                gaps: ["AWS (Cloud)", "Docker"]
+            },
+            2: {
+                titulo: "Frontend Developer", score: "78%", color: "yellow",
+                fortalezas: ["React", "Next.js", "Tailwind CSS"],
+                gaps: ["TypeScript", "GraphQL", "UX/UI Design"]
+            }
+        };
+        function mostrarDetalle(ofertaId) {
+            const data = ofertas[ofertaId];
+            modalTitle.innerText = `Análisis de: ${data.titulo}`;
+            modalScore.innerText = data.score;
+            modalFortalezas.innerHTML = '';
+            modalGaps.innerHTML = '';
+            data.fortalezas.forEach(skill => {
+                modalFortalezas.innerHTML += `<span class="px-3 py-1 bg-${data.color}-100 text-${data.color}-800 rounded-full font-medium">${skill}</span>`;
+            });
+            data.gaps.forEach(skill => {
+                modalGaps.innerHTML += `<span class="px-3 py-1 bg-red-100 text-red-800 rounded-full font-medium">${skill}</span>`;
+            });
+            modalGauge.className = `w-24 h-24 flex items-center justify-center bg-${data.color}-100 rounded-full border-4 border-${data.color}-500 mx-auto`;
+            modalScore.className = `text-3xl font-bold text-${data.color}-700`;
+            modalScoreText.className = `text-lg font-semibold text-${data.color}-600`;
+            modal.style.display = 'flex';
+        }
+        function cerrarModal() {
+            modal.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
+
+//protitpo hecho por Carlos.
+//Alexander es pajuo.
